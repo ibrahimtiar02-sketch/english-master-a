@@ -91,6 +91,8 @@ function Gate() {
           <Stack.Screen name="listening/index" />
           <Stack.Screen name="expressions/index" />
           <Stack.Screen name="writing/index" />
+          <Stack.Screen name="placement/index" />
+          <Stack.Screen name="quotes/index" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" />

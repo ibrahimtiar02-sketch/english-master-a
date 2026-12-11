@@ -53,7 +53,8 @@ export default {
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
 
-    if (!env.GEMINI_API_KEY) {
+    const apiKey = String(env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
       return jsonResponse({ error: 'Server GEMINI_API_KEY is not configured' }, 500);
     }
 
@@ -84,7 +85,7 @@ export default {
         }))
       : [];
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const upstream = await fetch(geminiUrl, {
       method: 'POST',
@@ -92,12 +93,23 @@ export default {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: [...history, { role: 'user', parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 700 },
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 700,
+          ...(model.includes('2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
       }),
     });
 
     if (!upstream.ok) {
-      return jsonResponse({ error: `Gemini upstream error (${upstream.status})` }, 502);
+      let detail = '';
+      try {
+        const errJson = await upstream.json();
+        detail = errJson?.error?.message ? `: ${errJson.error.message}` : '';
+      } catch {
+        // ignore parse failure
+      }
+      return jsonResponse({ error: `Gemini upstream error (${upstream.status})${detail}` }, 502);
     }
 
     const data = await upstream.json();

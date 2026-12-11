@@ -34,7 +34,15 @@ const ar: Translations = {
     reviewTitle: 'خطتك التعليمية', reviewBody: 'مبنية على إجاباتك، وتتحدّث عند تعديل ملفك التعليمي.',
     planNote: 'تحدد هذه الخطة ما تتدرب عليه كل يوم. يجري إضافة محتوى الدروس إلى التطبيق.',
     saveFailed: 'تعذر حفظ إجاباتك. حاول مرة أخرى.',
-    placement: {
+    errors: {
+      name_too_short: 'الاسم قصير جداً (حرفان على الأقل)',
+      name_too_long: 'الاسم طويل جداً (30 حرفاً كحد أقصى)',
+      level_required: 'اختر مستواك', goal_required: 'اختر هدفك',
+      minutes_required: 'اختر مدة الدراسة اليومية', focus_required: 'اختر مجالاً واحداً على الأقل',
+      focus_too_many: 'اختر 3 مجالات كحد أقصى',
+    },
+  },
+  placement: {
     title: 'اختبار تحديد المستوى',
     resultTitle: 'مستواك الموصى به',
     scoreLabel: 'النتيجة',
@@ -47,14 +55,6 @@ const ar: Translations = {
     title: 'اقتباسات وحكم طويلة',
     subtitle: 'حكم واقتباسات ملهمة بالإنجليزية والعربية مع شرح لغوي واضح.',
     categories: { all: 'الكل', life: 'الحياة', success: 'النجاح', learning: 'التعلّم', leadership: 'القيادة' },
-  },
-  errors: {
-      name_too_short: 'الاسم قصير جداً (حرفان على الأقل)',
-      name_too_long: 'الاسم طويل جداً (30 حرفاً كحد أقصى)',
-      level_required: 'اختر مستواك', goal_required: 'اختر هدفك',
-      minutes_required: 'اختر مدة الدراسة اليومية', focus_required: 'اختر مجالاً واحداً على الأقل',
-      focus_too_many: 'اختر 3 مجالات كحد أقصى',
-    },
   },
   plan: { title: 'الخطة الأسبوعية', today: 'اليوم' },
   home: {

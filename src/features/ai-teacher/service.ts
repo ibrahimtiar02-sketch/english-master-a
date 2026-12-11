@@ -188,7 +188,18 @@ export async function sendTeacherMessage(params: {
     } catch {
       throw new Error(offlineErrorMessage(params.language));
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      let detail = '';
+      try {
+        const errJson = (await res.json()) as { error?: unknown };
+        if (typeof errJson?.error === 'string' && errJson.error.trim()) {
+          detail = `: ${errJson.error.trim()}`;
+        }
+      } catch {
+        // ignore non-JSON error body
+      }
+      throw new Error(`HTTP ${res.status}${detail}`);
+    }
     const data = (await res.json()) as { reply?: unknown };
     if (typeof data.reply !== 'string' || !data.reply.trim()) {
       throw new Error('Empty AI reply');

@@ -30,7 +30,7 @@ import { radius } from '@/theme/colors';
 import { fmt } from '@/i18n/format';
 import { useT } from '@/i18n';
 
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.4';
 
 export default function SettingsScreen() {
   const t = useT();
@@ -68,6 +68,8 @@ export default function SettingsScreen() {
   const savedIds = useVocab((s) => s.savedIds);
   const clearSavedWords = useVocab((s) => s.clearSavedWords);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [geminiDraft, setGeminiDraft] = useState(geminiApiKey);
+  const [geminiSavedMsg, setGeminiSavedMsg] = useState<string | null>(null);
 
   const learnedCount = useMemo(() => {
     let count = 0;
@@ -322,7 +324,6 @@ export default function SettingsScreen() {
 
       <Card style={rs.card}>
         <AppText variant="heading">{t.profile.geminiSection}</AppText>
-      <Card style={s.card}>
         <AppText variant="caption" muted>{t.profile.geminiDesc}</AppText>
         <TextField
           value={geminiDraft}
@@ -346,7 +347,8 @@ export default function SettingsScreen() {
         </AppText>
       </Card>
 
-      <AppText variant="heading">{t.profile.cloudSync}</AppText>
+      <Card style={rs.card}>
+        <AppText variant="heading">{t.profile.cloudSync}</AppText>
         <AppText variant="caption" muted>{t.profile.cloudSyncDesc}</AppText>
         <Button variant="ghost" label={t.profile.openSync} onPress={() => router.push('/sync')} />
       </Card>

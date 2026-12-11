@@ -33,7 +33,15 @@ const en = {
     reviewTitle: 'Your learning plan', reviewBody: 'Built from your answers. It updates when you edit your learning profile.',
     planNote: 'This plan schedules what to practice each day. Lesson content is being added to the app.',
     saveFailed: 'Could not save your answers. Please try again.',
-    placement: {
+    errors: {
+      name_too_short: 'The name is too short (at least 2 characters)',
+      name_too_long: 'The name is too long (30 characters at most)',
+      level_required: 'Choose your level', goal_required: 'Choose your goal',
+      minutes_required: 'Choose your daily study time', focus_required: 'Choose at least one area',
+      focus_too_many: 'Choose 3 areas at most',
+    },
+  },
+  placement: {
     title: 'Level Placement Test',
     resultTitle: 'Your Recommended Level',
     scoreLabel: 'Score',
@@ -46,14 +54,6 @@ const en = {
     title: 'Quotes & Long Wisdom',
     subtitle: 'Inspiring English & Arabic wisdom with clear language explanations.',
     categories: { all: 'All', life: 'Life', success: 'Success', learning: 'Learning', leadership: 'Leadership' },
-  },
-  errors: {
-      name_too_short: 'The name is too short (at least 2 characters)',
-      name_too_long: 'The name is too long (30 characters at most)',
-      level_required: 'Choose your level', goal_required: 'Choose your goal',
-      minutes_required: 'Choose your daily study time', focus_required: 'Choose at least one area',
-      focus_too_many: 'Choose 3 areas at most',
-    },
   },
   plan: { title: 'Weekly plan', today: 'Today' },
   home: {
