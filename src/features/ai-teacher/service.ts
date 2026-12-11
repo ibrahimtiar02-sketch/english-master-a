@@ -11,7 +11,7 @@ export interface TeacherMessage {
   createdAt: string;
 }
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function offlineErrorMessage(language: 'ar' | 'en'): string {
   return language === 'ar'

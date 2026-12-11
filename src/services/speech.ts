@@ -9,14 +9,19 @@ const SPEED_RATE: Record<SpeechSpeed, number> = {
 
 let sequenceToken = 0;
 
-export function speakEnglish(text: string, slow?: boolean): void {
+export async function speakEnglish(text: string, slow?: boolean): Promise<void> {
   const clean = text.trim();
   if (!clean) return;
-  sequenceToken += 1;
+  const token = ++sequenceToken;
+  try {
+    await Speech.stop();
+  } catch {
+    // Ignore stop error if nothing was speaking
+  }
+  if (token !== sequenceToken) return;
   try {
     const { speechSpeed, speechAccent } = useSettings.getState();
     const rate = slow ? 0.65 : SPEED_RATE[speechSpeed];
-    void Speech.stop();
     Speech.speak(clean, {
       language: speechAccent,
       rate,
@@ -27,16 +32,17 @@ export function speakEnglish(text: string, slow?: boolean): void {
   }
 }
 
-export function speakSequence(
+export async function speakSequence(
   lines: string[],
   onLineChange?: (index: number | null) => void,
-): void {
+): Promise<void> {
   const token = ++sequenceToken;
   try {
-    void Speech.stop();
+    await Speech.stop();
   } catch {
     // Ignore
   }
+  if (token !== sequenceToken) return;
 
   const speakAt = (idx: number) => {
     if (token !== sequenceToken || idx >= lines.length) {

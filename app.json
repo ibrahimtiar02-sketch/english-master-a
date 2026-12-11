@@ -2,7 +2,7 @@
   "expo": {
     "name": "English Master AI",
     "slug": "english-master-ai",
-    "version": "1.6.4",
+    "version": "1.6.5",
     "scheme": "englishmasterai",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",

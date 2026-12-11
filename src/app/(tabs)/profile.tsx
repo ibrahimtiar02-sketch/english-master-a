@@ -30,7 +30,7 @@ import { radius } from '@/theme/colors';
 import { fmt } from '@/i18n/format';
 import { useT } from '@/i18n';
 
-const APP_VERSION = '1.6.4';
+const APP_VERSION = '1.6.5';
 
 export default function SettingsScreen() {
   const t = useT();

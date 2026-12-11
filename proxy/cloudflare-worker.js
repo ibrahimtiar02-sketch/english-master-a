@@ -70,7 +70,7 @@ export default {
       return jsonResponse({ error: 'Message is required' }, 400);
     }
 
-    const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const systemPrompt = buildSystemPrompt(
       payload.mode,
       payload.level,

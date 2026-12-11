@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -43,6 +44,13 @@ export default function AiTeacherScreen() {
   const [mode, setMode] = useState<TeacherMode>('chat');
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => sub.remove();
+  }, []);
+
   const extra = Constants.expoConfig?.extra as { aiProxyUrl?: string } | undefined;
   const liveProxy = isLiveAiConfigured(geminiApiKey, extra?.aiProxyUrl);
 
@@ -57,7 +65,7 @@ export default function AiTeacherScreen() {
   return (
     <KeyboardAvoidingView
       style={[s.flex, { backgroundColor: colors.bg, paddingTop: insets.top + 12 }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
       keyboardVerticalOffset={Platform.OS === 'ios' ? 84 : 0}
     >
       <View style={s.header}>
