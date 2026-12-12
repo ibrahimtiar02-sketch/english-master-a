@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '@/components/Screen';
@@ -11,6 +11,7 @@ import { isLiveAiConfigured } from '@/features/ai-teacher/service';
 import { StatTile } from '@/components/StatTile';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { REMINDER_TIMES, type ReminderTime } from '@/services/reminders';
+import { checkForAppUpdate, type AppUpdateInfo } from '@/services/updater';
 import { speakEnglish } from '@/services/speech';
 import { useProfile } from '@/store/profileStore';
 import { useVocab } from '@/store/vocabStore';
@@ -30,7 +31,7 @@ import { radius } from '@/theme/colors';
 import { fmt } from '@/i18n/format';
 import { useT } from '@/i18n';
 
-const APP_VERSION = '1.6.5';
+const APP_VERSION = '1.6.7';
 
 export default function SettingsScreen() {
   const t = useT();
@@ -70,6 +71,21 @@ export default function SettingsScreen() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [geminiDraft, setGeminiDraft] = useState(geminiApiKey);
   const [geminiSavedMsg, setGeminiSavedMsg] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
+  const [updateChecked, setUpdateChecked] = useState(false);
+
+  async function handleCheckUpdates() {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const info = await checkForAppUpdate(APP_VERSION);
+      setUpdateInfo(info);
+      setUpdateChecked(true);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }
 
   const learnedCount = useMemo(() => {
     let count = 0;
@@ -369,8 +385,82 @@ export default function SettingsScreen() {
       </Card>
 
       <Card style={rs.card}>
+        <View style={rs.sectionHeader}>
+          <Ionicons name="person-circle-outline" size={22} color={colors.secondary} />
+          <AppText variant="heading">{t.profile.developerSection}</AppText>
+        </View>
+        <View style={rs.devRow}>
+          <Image source={require('../../../assets/developer.jpg')} style={[rs.devAvatar, { borderColor: colors.secondary }]} />
+          <View style={rs.devMeta}>
+            <AppText variant="heading">{t.profile.developerName}</AppText>
+            <AppText variant="caption" muted>{t.profile.developerNameEn}</AppText>
+          </View>
+        </View>
+        <View style={rs.contactRow}>
+          <Pressable
+            onPress={() => { void Linking.openURL('https://wa.me/24990925655109'); }}
+            accessibilityRole="button"
+            style={[rs.contactChip, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+          >
+            <Ionicons name="logo-whatsapp" size={16} color={colors.success} />
+            <AppText variant="caption">{t.profile.whatsapp}: 24990925655109</AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => { void Linking.openURL('https://wa.me/249113307094'); }}
+            accessibilityRole="button"
+            style={[rs.contactChip, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+          >
+            <Ionicons name="logo-whatsapp" size={16} color={colors.success} />
+            <AppText variant="caption">{t.profile.whatsapp}: 249113307094</AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => { void Linking.openURL('https://www.tiktok.com/@zol_comedy'); }}
+            accessibilityRole="button"
+            style={[rs.contactChip, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+          >
+            <Ionicons name="logo-tiktok" size={16} color={colors.text} />
+            <AppText variant="caption">{t.profile.tiktok}: @zol_comedy</AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => { void Linking.openURL('https://www.facebook.com/4ibrahimitiar'); }}
+            accessibilityRole="button"
+            style={[rs.contactChip, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+          >
+            <Ionicons name="logo-facebook" size={16} color={colors.secondary} />
+            <AppText variant="caption">{t.profile.facebook}</AppText>
+          </Pressable>
+        </View>
+      </Card>
+
+      <Card style={rs.card}>
         <AppText variant="heading">{t.profile.privacy}</AppText>
         <AppText muted>{t.profile.privacyBody}</AppText>
+      </Card>
+
+      <Card style={rs.card}>
+        <Button
+          variant="ghost"
+          label={checkingUpdate ? t.profile.checkingUpdates : t.profile.checkUpdates}
+          loading={checkingUpdate}
+          onPress={() => { void handleCheckUpdates(); }}
+        />
+        {updateChecked && updateInfo ? (
+          updateInfo.hasUpdate ? (
+            <View style={rs.updateBox}>
+              <AppText variant="caption" style={{ color: colors.secondary }}>
+                {fmt(t.profile.updateAvailable, { v: updateInfo.latestVersion })}
+              </AppText>
+              <Button
+                label={t.profile.updateNow}
+                onPress={() => { void Linking.openURL(updateInfo.downloadUrl); }}
+              />
+            </View>
+          ) : (
+            <AppText variant="caption" style={{ color: colors.success, textAlign: 'center' }}>
+              {t.profile.upToDate}
+            </AppText>
+          )
+        ) : null}
       </Card>
 
       <AppText variant="caption" muted style={rs.version}>
@@ -400,5 +490,11 @@ const rs = StyleSheet.create({
   timeBlock: { gap: 8 },
   timeRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   timeChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1 },
+  devRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  devAvatar: { width: 64, height: 64, borderRadius: 32, borderWidth: 2 },
+  devMeta: { flex: 1, gap: 2 },
+  updateBox: { gap: 8 },
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  contactChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1 },
   version: { textAlign: 'center', marginTop: 4 },
 });

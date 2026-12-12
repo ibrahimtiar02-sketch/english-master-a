@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '@/components/Screen';
@@ -12,6 +12,7 @@ import { TaskRow } from '@/features/onboarding/TaskRow';
 import { isDue } from '@/features/vocabulary/srs';
 import { xpLevelInfo } from '@/features/quizzes/model';
 import { isReminderDueNow } from '@/services/reminders';
+import { checkForAppUpdate, type AppUpdateInfo } from '@/services/updater';
 import { getStats, Stats } from '@/database/statsRepo';
 import { useProfile } from '@/store/profileStore';
 import { useSettings } from '@/store/settingsStore';
@@ -33,6 +34,15 @@ export default function HomeScreen() {
   const progress = useVocab((s) => s.progress);
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    void checkForAppUpdate('1.6.7').then((info) => {
+      if (mounted && info.hasUpdate) setUpdateInfo(info);
+    });
+    return () => { mounted = false; };
+  }, []);
 
   const load = useCallback(() => {
     let alive = true;
@@ -67,6 +77,21 @@ export default function HomeScreen() {
         <AppText variant="title">{fmt(t.home.greetingName, { name: profile?.displayName ?? '' })}</AppText>
         <AppText muted>{t.tagline}</AppText>
       </View>
+
+      {updateInfo?.hasUpdate ? (
+        <Card style={[s.reminderCard, { borderColor: colors.secondary, borderWidth: 1 }]}>
+          <View style={s.reminderRow}>
+            <Ionicons name="cloud-download-outline" size={20} color={colors.secondary} />
+            <AppText variant="heading" style={{ color: colors.secondary }}>
+              {fmt(t.profile.updateAvailable, { v: updateInfo.latestVersion })}
+            </AppText>
+          </View>
+          <Button
+            label={t.profile.updateNow}
+            onPress={() => { void Linking.openURL(updateInfo.downloadUrl); }}
+          />
+        </Card>
+      ) : null}
 
       {showReminder ? (
         <Card style={[s.reminderCard, { borderColor: colors.warning, borderWidth: 1 }]}>
