@@ -1,0 +1,37 @@
+name: Publish APK Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Download latest APK from Expo and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG="v${VER}"
+          eas build:list --platform android --status finished --limit 1 --json --non-interactive > /tmp/builds.json
+          URL=$(node -e "const d=require('/tmp/builds.json'); const b=Array.isArray(d)?d[0]:(d.builds&&d.builds[0]); console.log(b?.artifacts?.buildUrl || '')")
+          if [ -z "$URL" ]; then echo "::error::No finished Android build found on Expo"; exit 1; fi
+          FILE="english-master-ai-${TAG}.apk"
+          echo "Downloading $FILE..."
+          curl -fL "$URL" -o "$FILE"
+          gh release delete "$TAG" -y 2>/dev/null || true
+          gh release create "$TAG" "$FILE" --title "English Master AI ${TAG}" --notes "إصدار ${TAG}" --latest
