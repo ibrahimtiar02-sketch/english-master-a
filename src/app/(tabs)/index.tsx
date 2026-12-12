@@ -38,7 +38,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     let mounted = true;
-    void checkForAppUpdate('1.6.7').then((info) => {
+    void checkForAppUpdate('1.6.8').then((info) => {
       if (mounted && info.hasUpdate) setUpdateInfo(info);
     });
     return () => { mounted = false; };

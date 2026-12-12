@@ -2,7 +2,7 @@
   "expo": {
     "name": "English Master AI",
     "slug": "english-master-ai",
-    "version": "1.6.7",
+    "version": "1.6.8",
     "scheme": "englishmasterai",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -27,12 +27,6 @@
           "backgroundColor": "#101B35"
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "dc0f8f56-2c21-47d8-8b34-d802fc56afb9"
-      },
-      "aiProxyUrl": "https://english-master-proxy.ibrahimtiar02.workers.dev\r\n"
-    }
+    ]
   }
 }

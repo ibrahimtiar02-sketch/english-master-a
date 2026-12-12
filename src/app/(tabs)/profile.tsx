@@ -31,7 +31,7 @@ import { radius } from '@/theme/colors';
 import { fmt } from '@/i18n/format';
 import { useT } from '@/i18n';
 
-const APP_VERSION = '1.6.7';
+const APP_VERSION = '1.6.8';
 
 export default function SettingsScreen() {
   const t = useT();
@@ -398,12 +398,12 @@ export default function SettingsScreen() {
         </View>
         <View style={rs.contactRow}>
           <Pressable
-            onPress={() => { void Linking.openURL('https://wa.me/24990925655109'); }}
+            onPress={() => { void Linking.openURL('https://wa.me/249925655109'); }}
             accessibilityRole="button"
             style={[rs.contactChip, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
           >
             <Ionicons name="logo-whatsapp" size={16} color={colors.success} />
-            <AppText variant="caption">{t.profile.whatsapp}: 24990925655109</AppText>
+            <AppText variant="caption">{t.profile.whatsapp}: 249925655109</AppText>
           </Pressable>
           <Pressable
             onPress={() => { void Linking.openURL('https://wa.me/249113307094'); }}
